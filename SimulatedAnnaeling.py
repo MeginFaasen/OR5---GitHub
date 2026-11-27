@@ -7,14 +7,12 @@ from functies import pen_cost
 # Machines random indelen
 def random_indelen(data: dict) -> list:
     """
+    Verdeelt de orders willekeurig over het aantal beschikbare machines.
+    Zorgt ervoor dat het aantal orders per machine zo gelijk mogelijk is.
     """
     n = data["n_machines"] 
 
-    ma1, ma2, ma3 = [], [], []
-    ma4 = [] if n == 4 else None
-    machines = [ ma1, ma2, ma3]
-    if n == 4:
-        machines.append(ma4)
+    machines = [[] for _ in range(n)]
 
     ceiling =  math.ceil(len(data["surface"]) / n)
 
@@ -23,6 +21,7 @@ def random_indelen(data: dict) -> list:
         for m in machines:
             if len(m) < ceiling:
                 beschikbaar.append(m)
+                
         machine = random.choice(beschikbaar)
         machine.append(o)
     return machines
