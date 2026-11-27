@@ -65,7 +65,7 @@ def main(bestand):
 
     # visualiseren
     plot_SA(huidige_lijst, best_lijst, T_lijst)
-    plot_gantt(bouw_gantt(data, beste_schema), titel=f"Beste schema ({bestand})")
+    plot_gantt(bouw_gantt(data, beste_schema), data, titel=f"Beste schema ({bestand})")
     export_excel(data, beste_schema, bestand)
 
     return greedy_schema, greedy_improved, sa_schema, sa_improved, experiment_schema, experiment_improved

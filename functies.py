@@ -22,6 +22,7 @@ def laad_data(bestandsnaam: str) -> dict:
         "speed": dict(zip(dfm["Machine"], dfm["Speed"])),
         "setup": {(rij["From colour"], rij["To colour"]): rij["Setup time"] for _, rij in dfs.iterrows()}, #bijv. ("green", "red"): 6
         "n_machines": len(dfm),
+        "machines": dfm["Machine"].tolist(),
         "dfo": dfo,
     }
 
@@ -53,7 +54,7 @@ def pen_cost(data: dict, machines: list) -> float:
     for nr, m in enumerate(machines):
         eindtijd = 0
         verwerkte_orders = []
-        machine_naam = f"M{nr + 1}" 
+        machine_naam = data["machines"][nr]
         speed = data["speed"][machine_naam]
 
         for o in m:
@@ -98,7 +99,7 @@ def export_excel(data: dict, machines: list, bestandsnaam: str):
     rijen = []
 
     for nr, m in enumerate(machines):
-        machine_naam = f"M{nr + 1}"
+        machine_naam = data["machines"][nr]
         speed = data["speed"][machine_naam]
         eindtijd = 0
         verwerkt = []
@@ -139,7 +140,7 @@ def bouw_gantt(data: dict, machines: list) -> list:
     """Bouwt voor elke order een setup-blok en een order-blok voor de Gantt-chart."""
     gantt_rows = []
     for nr, m in enumerate(machines):
-        machine_naam = f"M{nr + 1}"
+        machine_naam = data["machines"][nr]
         speed = data["speed"][machine_naam]
         eindtijd = 0
         verwerkte_orders = []
@@ -161,26 +162,58 @@ def bouw_gantt(data: dict, machines: list) -> list:
     return gantt_rows
 
 
-def plot_gantt(gantt_rows: list, titel: str = ""):
-    """Tekent de planning: per machine een rij, setup in paars en orders in cyaan."""
+
+def plot_gantt(gantt_rows: list, data: dict, titel: str = ""):
+    """Tekent de planning per machine.
+    Setup is grijs en orders krijgen hun eigen kleur.
+    """
+
     gantt_df = pd.DataFrame.from_dict(gantt_rows)
-    machines_labels = sorted(gantt_df["Machine"].unique())
+
+    machines_labels = data["machines"]
+
     fig, ax = plt.subplots(figsize=(12, 1 + len(machines_labels)))
 
-    for x, r in gantt_df.iterrows():
+    for _, r in gantt_df.iterrows():
         y = machines_labels.index(r["Machine"])
+
+        # Setup in grijs
         if r["Einde setup"] > r["Start setup"]:
-            ax.broken_barh([(r["Start setup"], r["Einde setup"] - r["Start setup"])],
-                           (y - 0.4, 0.8), facecolors="tab:purple")
-        ax.broken_barh([(r["Start order"], r["Einde order"] - r["Start order"])],
-                       (y - 0.4, 0.8), facecolors="tab:cyan", edgecolor="white")
-        ax.text((r["Start order"] + r["Einde order"]) / 2, y, r["Label"],
-                ha="center", va="center", color="black", fontsize=7)
+            ax.broken_barh(
+                [(r["Start setup"], r["Einde setup"] - r["Start setup"])],
+                (y - 0.4, 0.8),
+                facecolors="lightgray",
+                edgecolor="white"
+            )
+
+        # Order in de kleur van de order
+        order_kleur = data["colour"][r["Label"]]
+
+        ax.broken_barh(
+            [(r["Start order"], r["Einde order"] - r["Start order"])],
+            (y - 0.4, 0.8),
+            facecolors=order_kleur,
+            edgecolor="white"
+        )
+
+        # Ordernummer in het midden
+        ax.text(
+            (r["Start order"] + r["Einde order"]) / 2,
+            y,
+            r["Label"],
+            ha="center",
+            va="center",
+            color="black",
+            fontsize=7
+        )
 
     ax.set_yticks(range(len(machines_labels)))
     ax.set_yticklabels(machines_labels)
     ax.set_xlabel("Tijd")
     ax.set_title(titel)
-    ax.legend(handles=[Patch(facecolor="tab:purple", label="Setup"),
-                       Patch(facecolor="tab:cyan", label="Order")])
+
+    ax.legend(handles=[
+        Patch(facecolor="lightgray", label="Setup"),
+    ])
+
     plt.show()
