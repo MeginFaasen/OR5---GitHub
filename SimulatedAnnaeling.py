@@ -21,7 +21,7 @@ def random_indelen(data: dict) -> list:
         for m in machines:
             if len(m) < ceiling:
                 beschikbaar.append(m)
-                
+
         machine = random.choice(beschikbaar)
         machine.append(o)
     return machines
@@ -29,23 +29,37 @@ def random_indelen(data: dict) -> list:
     
 # simulated annealing 
 def simulated_annealing(data: dict, start_schema: list, T: float, iteraties: int, alpha: float, iteraties_per_T: int = 1):
-    machines = copy.deepcopy(start_schema)
+    machines = copy.deepcopy(start_schema) #werkt op een kopie, start_schema blijf ongewijzigd
     huidige = pen_cost(data, machines)
     best = huidige
     beste_schema = copy.deepcopy(machines)
     huidige_lijst, best_lijst, T_lijst = [], [], []
 
     for i in range(iteraties):
-        machine1 = random.choice(machines)
-        machine2 = random.choice(machines)
-        swap1 = random.choice(machine1)
-        swap2 = random.choice(machine2)
-        i1 = machine1.index(swap1)
-        i2 = machine2.index(swap2)
-        machine1[i1] = swap2
-        machine2[i2] = swap1
+        tactiek = random.choice([0, 1]) #  0 = swap, 1 = relocation
 
-        kandidaat = pen_cost(data, machines)
+        if tactiek == 0: #swap
+            machine1 = random.choice(machines)
+            machine2 = random.choice(machines)
+            swap1 = random.choice(machine1)
+            swap2 = random.choice(machine2)
+            i1 = machine1.index(swap1)
+            i2 = machine2.index(swap2)
+            machine1[i1] = swap2
+            machine2[i2] = swap1
+
+        else: #relocation
+            og_machine = random.choice(machines)
+            random_ord = random.choice(og_machine)
+            og_i = og_machine.index(random_ord)
+            new_machine = random.choice(machines) # mag ook dezelfde machine zijn
+            
+            random_i = random.randint(0, len(new_machine)) # 0 t/m len, dus ook achteraan
+            while new_machine == og_machine and random_i == og_i:
+                random_i = random.randint(0, len(new_machine))   # dezelfde plek is geen verandering
+            new_machine.insert(random_i, random_ord)
+
+        kandidaat = pen_cost(data, machines)      # vanaf hier voor beide moves hetzelfde
         delta = kandidaat - huidige
         if delta < 0:
             geaccepteerd = True
@@ -58,9 +72,13 @@ def simulated_annealing(data: dict, start_schema: list, T: float, iteraties: int
             if kandidaat < best:
                 best = kandidaat
                 beste_schema = copy.deepcopy(machines)
-        else:
-            machine1[i1] = swap1   # swap terugdraaien
-            machine2[i2] = swap2
+        else: 
+            if tactiek == 0:   # swap terugdraaien
+                machine1[i1] = swap1   
+                machine2[i2] = swap2
+            else:    # relocation terugdraaien
+                new_machine.pop(random_i)  
+                og_machine.insert(og_i, random_ord)
 
         if (i + 1) % iteraties_per_T == 0:   
             T *= alpha

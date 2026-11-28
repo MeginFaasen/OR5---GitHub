@@ -19,7 +19,7 @@ def main(bestand):
     #Simulated Annealing
     random_schema = random_indelen(data)
     sa_schema, sa_pen, huidige_lijst, best_lijst, T_lijst = simulated_annealing(
-        data, random_schema, T=800, iteraties=5000, alpha=0.99
+        data, random_schema, T=800, iteraties=5000, alpha=0.99, iteraties_per_T=10
     )
     print(f'SA penalty: {sa_pen:.2f}')
 
@@ -72,5 +72,5 @@ def main(bestand):
 
 
 if __name__ == "__main__": # wordt ALLEEN uitgevoerd als je main.py zelf start
-    main('PaintShop - November 2026.xlsx')   
-    # main('PaintShop - September 2026.xlsx')
+    # main('PaintShop - November 2026.xlsx')   
+    main('PaintShop - September 2026.xlsx')
