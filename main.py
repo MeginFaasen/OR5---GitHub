@@ -19,7 +19,7 @@ def main(bestand):
     #Simulated Annealing
     random_schema = random_indelen(data)
     sa_schema, sa_pen, huidige_lijst, best_lijst, T_lijst = simulated_annealing(
-        data, random_schema, T=800, iteraties=5000, alpha=0.99, iteraties_per_T=10
+        data, random_schema, T=1000, iteraties=10000, alpha=0.99, iteraties_per_T=10
     )
     print(f'SA penalty: {sa_pen:.2f}')
 
