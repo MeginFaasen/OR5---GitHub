@@ -56,7 +56,7 @@ def simulated_annealing(data: dict, start_schema: list, T: float, iteraties: int
             
             og_machine.pop(og_i)
             random_i = random.randint(0, len(new_machine)) # 0 t/m len, dus ook achteraan
-            while new_machine == og_machine and random_i == og_i:
+            while new_machine is og_machine and random_i == og_i:
                 random_i = random.randint(0, len(new_machine))   # dezelfde plek is geen verandering
             new_machine.insert(random_i, random_ord)
 

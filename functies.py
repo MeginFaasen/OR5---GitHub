@@ -69,7 +69,7 @@ def pen_cost(data: dict, machines: list) -> float:
             verwerkte_orders.append(o)
     return total_pen
 
-def plot_SA(huidige_lijst: list, best_lijst: list, T_lijst: list):
+def plot_SA(huidige_lijst: list, best_lijst: list, T_lijst: list, titel: str = ""):
     fig, ax1 = plt.subplots(figsize=(10, 5))
 
     ax1.plot(huidige_lijst, color="tab:cyan", label="huidige oplossing", linewidth=0.8)
@@ -85,7 +85,7 @@ def plot_SA(huidige_lijst: list, best_lijst: list, T_lijst: list):
     lijnen2, labels2 = ax2.get_legend_handles_labels()
     ax1.legend(lijnen1 + lijnen2, labels1 + labels2, loc="upper right")
 
-    ax1.set_title("Voortgang van Simulated Annealing")
+    ax1.set_title(f'{titel}')
     plt.show()
 
 def export_excel(data: dict, machines: list, bestandsnaam: str):
