@@ -33,16 +33,29 @@ def random_indelen(data: dict) -> list:
 # simulated annealing 
 def simulated_annealing(data: dict, start_schema: list, T: float, iteraties: int, alpha: float, iteraties_per_T: int = 1):
     """
-    Swapt of relocate orders om een buurruimte te onderzoeken, dit gegeven iteraties keer. Per gevonden gevonden buurruimte wordt de penalty kosten uitgerekend
-    en door de gegeven T temperatuur wordt de acceptatie waarde berekent. Vervolgens een random getal, zodat af en toe een verslechtering wordt geaccepteerd.
-    De temperatuur zal na iteraties_per_T alpha keer afkoelen.
+    Zoekt naar een lage totale penalty met Simulated Annealing.
+
+    Elke iteratie wordt één buuroplossign gemaakt:
+        - swap (twee orders worden verwisseld)
+        - of relocation (één order wordt verplaatst)
+    De buuroplossing met een lagere penalty wordt altijd geaccepteerd.
+    Een buuroplossing met hogere penalty wordt geaccepteerd met kans e^(-delta/T), met delta=penalty verschil met huidige oplossing
+    De temperatuur T wordt na elke iteraties_per_T iteraties vermenigvuldigd met alpha, zo koelt de temperatuur af.
+
+    Args:
+        data: dictionary met de probleemdata (uit laad_data).
+        start_schema: beginplanning, een lijst met per machine een lijst van orders.
+        T: starttemperatuur.
+        iteraties: aantal iteraties.
+        alpha: afkoelfactor tussen 0 en 1.
+        iteraties_per_T: na hoeveel iteraties de temperatuur wordt verlaagd (standaard 1).
 
     Returns:
-        Een lijst van de lijsten met orders per machine van het best gevonden schema, 
-        De beste penalty kosten,
-        huidige_lijst, 
-        best_lijst, 
-        T_lijst
+        beste_schema: de beste gevonden planning, een lijst met per machine een lijst van orders.
+        best: de totale penalty van beste_schema.
+        huidige_lijst: de penalty van de huidige oplossing aan het einde van elke iteratie.
+        best_lijst: de beste penalty tot en met elke iteratie.
+        T_lijst: de temperatuur na elke iteratie.
     """
     machines = copy.deepcopy(start_schema) #werkt op een kopie, start_schema blijf ongewijzigd
     huidige = pen_cost(data, machines)
@@ -51,11 +64,12 @@ def simulated_annealing(data: dict, start_schema: list, T: float, iteraties: int
     huidige_lijst, best_lijst, T_lijst = [], [], []
 
     for i in range(iteraties):
-        tactiek = random.choice([0, 1]) #  0 = swap, 1 = relocation
+        tactiek = random.choice([0, 1])   # 0 = swap, 1 = relocation
+        niet_leeg = [m for m in machines if m]   # machines met minstens één order
 
         if tactiek == 0: #swap
-            machine1 = random.choice(machines)
-            machine2 = random.choice(machines)
+            machine1 = random.choice(niet_leeg)
+            machine2 = random.choice(niet_leeg)
             swap1 = random.choice(machine1)
             swap2 = random.choice(machine2)
             i1 = machine1.index(swap1)
@@ -64,14 +78,14 @@ def simulated_annealing(data: dict, start_schema: list, T: float, iteraties: int
             machine2[i2] = swap1
 
         else: #relocation
-            og_machine = random.choice(machines)
+            og_machine = random.choice(niet_leeg)
             random_ord = random.choice(og_machine)
             og_i = og_machine.index(random_ord)
             new_machine = random.choice(machines) # mag ook dezelfde machine zijn
             
             og_machine.pop(og_i)
             random_i = random.randint(0, len(new_machine)) # 0 t/m len, dus ook achteraan
-            while new_machine is og_machine and random_i == og_i:
+            while new_machine is og_machine and random_i == og_i and len(og_machine) > 0:
                 random_i = random.randint(0, len(new_machine))   # dezelfde plek is geen verandering
             new_machine.insert(random_i, random_ord)
 
