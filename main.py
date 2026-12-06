@@ -39,7 +39,7 @@ def main(bestand):
     beste_pen = min(
         pen_cost(data, greedy_schema),
         pen_cost(data, greedy_improved), 
-        pen_cost(data, sa_schema), 
+        sa_pen, 
         pen_cost(data, sa_improved),
         pen_cost(data, experiment_schema), 
         pen_cost(data, experiment_improved),
@@ -50,7 +50,7 @@ def main(bestand):
     elif beste_pen == pen_cost(data, greedy_improved):
         beste_schema = greedy_improved
         print(f'Het beste schema is geworden: Greedy improved!')
-    elif beste_pen == pen_cost(data, sa_schema):
+    elif beste_pen == sa_pen:
         beste_schema = sa_schema
         print(f'Het beste schema is geworden: simulated annealing!')
     elif beste_pen == pen_cost(data, sa_improved):
@@ -64,7 +64,7 @@ def main(bestand):
         print(f'Het beste schema is geworden: experiment minste setuptijd improved search!')
 
     # visualiseren
-    plot_SA(huidige_lijst, best_lijst, T_lijst, titel= f"Voortgang Simulated Annealing, penalty={pen_cost(data, sa_schema):.2f}")
+    # plot_SA(huidige_lijst, best_lijst, T_lijst, titel= f"Voortgang Simulated Annealing, penalty={pen_cost(data, sa_schema):.2f}")
     plot_gantt(bouw_gantt(data, beste_schema), data, titel=f"Beste schema ({bestand}, penalty={pen_cost(data, beste_schema):.2f})")
     # plot_gantt(bouw_gantt(data, sa_schema), data, titel=f"sa_schema ({bestand})")
     export_excel(data, beste_schema, bestand)
@@ -72,6 +72,6 @@ def main(bestand):
     return greedy_schema, greedy_improved, sa_schema, sa_improved, experiment_schema, experiment_improved
 
 
-if __name__ == "__main__": # wordt ALLEEN uitgevoerd als je main.py zelf start
+if __name__ == "__main__": # wordt alleen uitgevoerd als je main.py zelf start
     main('PaintShop - November 2026.xlsx')   
     # main('PaintShop - September 2026.xlsx')

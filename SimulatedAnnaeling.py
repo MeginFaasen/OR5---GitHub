@@ -10,6 +10,8 @@ def random_indelen(data: dict) -> list:
     Verdeelt de orders willekeurig over het aantal beschikbare machines.
     Zorgt ervoor dat het aantal orders per machine zo gelijk mogelijk is.
 
+    Args:
+        data: dictionary met de probleemdata (uit laad_data).
     Returns:
         Een lijst met daarin de lijsten van de orders per machine.
     """
@@ -110,8 +112,8 @@ def simulated_annealing(data: dict, start_schema: list, T: float, iteraties: int
                 new_machine.pop(random_i)  
                 og_machine.insert(og_i, random_ord)
 
-        if (i + 1) % iteraties_per_T == 0:   
-            T *= alpha
+        if (i + 1) % iteraties_per_T == 0:   # checken of de temperatuur moet worden aangepast
+            T *= alpha   # temperatuur afkoelen met alpha
 
         huidige_lijst.append(huidige)
         best_lijst.append(best)

@@ -31,6 +31,9 @@ def setuptijd(data: dict, newcol: str, machine: list) -> float:
     """
     Berekent de setup tijd door de nieuwe kleur te vergelijken met de oude kleur in de machine,
     als de machine nog geen order heeft toegewezen gekregen dan is de setuptijd automatisch nul.
+
+    Args:
+        data: dictionary met de probleemdata (uit laad_data).
     """
     if not machine:
         su_tijd = 0
@@ -45,6 +48,9 @@ def setuptijd(data: dict, newcol: str, machine: list) -> float:
 def pen_cost(data: dict, machines: list) -> float:
     """
     Berekent de penalty costs.
+
+    Args:
+        data: dictionary met de probleemdata (uit laad_data).
 
     Returns:
         float van de penalty kosten
