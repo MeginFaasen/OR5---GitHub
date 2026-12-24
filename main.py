@@ -67,7 +67,7 @@ def main(bestand):
     # plot_SA(huidige_lijst, best_lijst, T_lijst, titel= f"Voortgang Simulated Annealing, penalty={pen_cost(data, sa_schema):.2f}")
     plot_gantt(bouw_gantt(data, beste_schema), data, titel=f"Beste schema ({bestand}, penalty={pen_cost(data, beste_schema):.2f})")
     # plot_gantt(bouw_gantt(data, sa_schema), data, titel=f"sa_schema ({bestand})")
-    export_excel(data, beste_schema, bestand)
+    export_excel(data, beste_schema, "Nieuwe beste schema Nov.xlsx")
 
     return greedy_schema, greedy_improved, sa_schema, sa_improved, experiment_schema, experiment_improved
 

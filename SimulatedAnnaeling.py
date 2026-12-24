@@ -59,6 +59,18 @@ def simulated_annealing(data: dict, start_schema: list, T: float, iteraties: int
         best_lijst: de beste penalty tot en met elke iteratie.
         T_lijst: de temperatuur na elke iteratie.
     """
+    if T <= 0:
+        raise ValueError("T moet groter zijn dan 0")
+
+    if not 0 < alpha < 1:
+        raise ValueError("alpha moet tussen 0 en 1 liggen")
+
+    if iteraties < 0:
+        raise ValueError("iteraties mag niet negatief zijn")
+
+    if iteraties_per_T < 1:
+        raise ValueError("iteraties_per_T moet minimaal 1 zijn")
+    
     machines = copy.deepcopy(start_schema) #werkt op een kopie, start_schema blijf ongewijzigd
     huidige = pen_cost(data, machines)
     best = huidige
@@ -93,9 +105,11 @@ def simulated_annealing(data: dict, start_schema: list, T: float, iteraties: int
 
         kandidaat = pen_cost(data, machines)      # vanaf hier voor beide moves hetzelfde
         delta = kandidaat - huidige
-        if delta < 0:
+        if T <= 0:          # Eerst controleren of de temperatuur nul of lager is, delen door nul kan niet.
+            geaccepteerd = delta < 0
+        elif delta < 0:     # Anders controleren of de kandidaat beter is
             geaccepteerd = True
-        else:
+        else:               # Ander acceptatiekans berekenen
             acceptatie = math.exp(-delta / T)
             geaccepteerd = random.random() < acceptatie
 

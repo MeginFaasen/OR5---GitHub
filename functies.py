@@ -1,14 +1,20 @@
 import pandas as pd
 import matplotlib.pyplot as plt
-import pandas as pd
-import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
 
 def laad_data(bestandsnaam: str) -> dict:
-    """Laad alle data in en geeft dictionaries terug voor sneller gebruik.
+    """
+    Leest de orders, machines en setup-tijden uit een Excel-bestand.
 
-        Returns: 
-            Dict
+    Zet de gegevens om naar dictionaries, zodat gegevens tijdens
+    het plannen snel en efficiënt opgezocht kunnen worden.
+
+    Args:
+        bestandsnaam: het Excel-bestand dat uitgelezen moet worden.
+
+    Returns:
+        dict: Dictionary met onder andere ordergegevens,
+        machinegegevens, setup-tijden en het aantal machines.
     """
     dfo = pd.read_excel(bestandsnaam, 'Orders')
     dfm = pd.read_excel(bestandsnaam, 'Machines')
@@ -27,13 +33,16 @@ def laad_data(bestandsnaam: str) -> dict:
     }
 
 
-def setuptijd(data: dict, newcol: str, machine: list) -> float:
+def setuptijd(data: dict, newcol: str, machine: list[str]) -> float:
     """
     Berekent de setup tijd door de nieuwe kleur te vergelijken met de oude kleur in de machine,
     als de machine nog geen order heeft toegewezen gekregen dan is de setuptijd automatisch nul.
 
     Args:
         data: dictionary met de probleemdata (uit laad_data).
+    
+    Returns:
+        float(su_tijd): de berekende setup tijd.
     """
     if not machine:
         su_tijd = 0
@@ -45,16 +54,23 @@ def setuptijd(data: dict, newcol: str, machine: list) -> float:
             su_tijd = data["setup"][oldcol, newcol]
     return float(su_tijd)
 
-def pen_cost(data: dict, machines: list) -> float:
+def pen_cost(data: dict, machines: list[list[str]]) -> float:
     """
-    Berekent de penalty costs.
+    Berekent de totale penalty costs van een planning.
+
+    Per machine worden de orders in de opgegeven volgorde verwerkt.
+    Hierbij worden de procestijd en eventuele setup-tijd meegenomen.
+    Per order wordt de tardiness berekend en vermenigvuldigd met
+    de bijbehorende penaltyfactor.
+
+    De totale penalty is de som van alle orderpenalties.
 
     Args:
-        data: dictionary met de probleemdata (uit laad_data).
+        data: Dictionary met de probleemgegevens.
+        machines: Lijst met per machine de toegewezen orders.
 
     Returns:
-        float van de penalty kosten
-
+        float: Totale penalty costs van de planning.
     """
     total_pen = 0
     for nr, m in enumerate(machines):
@@ -75,7 +91,25 @@ def pen_cost(data: dict, machines: list) -> float:
             verwerkte_orders.append(o)
     return total_pen
 
-def plot_SA(huidige_lijst: list, best_lijst: list, T_lijst: list, titel: str = ""):
+def plot_SA(
+    huidige_lijst: list[float],
+    best_lijst: list[float],
+    T_lijst: list[float],
+    titel: str = ""
+) -> None:
+    """
+    Visualiseert het verloop van Simulated Annealing.
+
+    Toont de huidige penalty, de beste gevonden penalty
+    en de temperatuur gedurende de iteraties, zodat resultaten en parameters
+    bestudeerd kunnen worden.
+
+    Args:
+        huidige_lijst: Penalty van de huidige oplossing per iteratie.
+        best_lijst: Beste penalty tot en met elke iteratie.
+        T_lijst: Temperatuur per iteratie.
+        titel: Titel van de grafiek.
+    """
     fig, ax1 = plt.subplots(figsize=(10, 5))
 
     ax1.plot(huidige_lijst, color="tab:cyan", label="huidige oplossing", linewidth=0.8)
@@ -94,14 +128,15 @@ def plot_SA(huidige_lijst: list, best_lijst: list, T_lijst: list, titel: str = "
     ax1.set_title(f'{titel}')
     plt.show()
 
-def export_excel(data: dict, machines: list, bestandsnaam: str):
+def export_excel(data: dict, machines: list[list[str]], bestandsnaam: str) -> None:
     """
     Schrijft het schema in een Excel-bestand met werkblad 'Schedule',
     in het door de opdracht voorgeschreven 11-kolommenformaat.
     Werkt generiek voor elk aantal machines.
+
+    Args:
+        data: dictionary met de probleemdata (uit laad_data).
     """
-    n = data["n_machines"]
-    bestandsnaam = f"Nieuwe beste schema Nov.xlsx"
     rijen = []
 
     for nr, m in enumerate(machines):
@@ -142,8 +177,18 @@ def export_excel(data: dict, machines: list, bestandsnaam: str):
     print(f'Schedule geëxporteerd naar {bestandsnaam} ({len(schedule_df)} rijen)')
 
 #visualiseren
-def bouw_gantt(data: dict, machines: list) -> list:
-    """Bouwt voor elke order een setup-blok en een order-blok voor de Gantt-chart."""
+def bouw_gantt(data: dict, machines: list[list[str]]) -> list[dict]:
+    """
+    Bouwt voor elke order een setup-blok en een order-blok voor de Gantt-chart.
+
+    Args:
+        data: Dictionary met de probleemdata (uit laad_data).
+        machines: Lijst met per machine de toegewezen orders.
+
+    Returns:
+        list[dict]: Lijst met dictionaries waarin per order de machine,
+        start- en eindtijden van de setup en verwerking en het ordernummer staan.
+    """
     gantt_rows = []
     for nr, m in enumerate(machines):
         machine_naam = data["machines"][nr]
@@ -169,9 +214,13 @@ def bouw_gantt(data: dict, machines: list) -> list:
 
 
 
-def plot_gantt(gantt_rows: list, data: dict, titel: str = ""):
-    """Tekent de planning per machine.
+def plot_gantt(gantt_rows: list[dict], data: dict, titel: str = "") -> None:
+    """
+    Tekent de planning per machine.
     Setup is grijs en orders krijgen hun eigen kleur.
+    
+    Args:
+        data: dictionary met de probleemdata (uit laad_data).
     """
 
     gantt_df = pd.DataFrame.from_dict(gantt_rows)
