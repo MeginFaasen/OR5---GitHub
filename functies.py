@@ -81,8 +81,8 @@ def pen_cost(data: dict, machines: list[list[str]]) -> float:
 
         for o in m:
             surface = data["surface"][o]
-            color = data["colour"][o]
-            su = setuptijd(data, color, verwerkte_orders)
+            colour = data["colour"][o]
+            su = setuptijd(data, colour, verwerkte_orders)
 
             eindtijd = eindtijd + su + surface / speed
             tard = max(0, eindtijd - data["deadline"][o])

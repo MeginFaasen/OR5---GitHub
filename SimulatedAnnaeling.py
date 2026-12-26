@@ -19,7 +19,7 @@ def random_indelen(data: dict) -> list:
 
     machines = [[] for _ in range(n)]
 
-    ceiling =  math.ceil(len(data["surface"]) / n)
+    ceiling =  math.ceil(len(data["surface"]) / n) # Voor ongeveer gelijke verdeling
 
     for o in data["surface"].keys():
         beschikbaar = []
@@ -103,7 +103,7 @@ def simulated_annealing(data: dict, start_schema: list, T: float, iteraties: int
                 random_i = random.randint(0, len(new_machine))   # dezelfde plek is geen verandering
             new_machine.insert(random_i, random_ord)
 
-        kandidaat = pen_cost(data, machines)      # vanaf hier voor beide moves hetzelfde
+        kandidaat = pen_cost(data, machines)  
         delta = kandidaat - huidige
         if T <= 0:          # Eerst controleren of de temperatuur nul of lager is, delen door nul kan niet.
             geaccepteerd = delta < 0

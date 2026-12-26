@@ -24,7 +24,7 @@ def improving_search(data: dict, schema: list) -> list:
     huidige = pen_cost(data, machines)
 
     verbeterd = True
-    while verbeterd:
+    while verbeterd: #Zolang er een verbeterde oplossing is gevonden
         verbeterd = False
 
         # Beste oplossing van deze volledige ronde
@@ -68,22 +68,17 @@ def improving_search(data: dict, schema: list) -> list:
 
             for new_machine in machines:
                 for new_i in range(len(new_machine) + 1):
-
-                    # De oorspronkelijke positie overslaan
-                    if new_machine is og_machine and new_i == og_i:
+                    if new_machine is og_machine and new_i == og_i: # De oorspronkelijke positie overslaan
                         continue
 
                     new_machine.insert(new_i, verplaats_ord)
 
                     kandidaat = pen_cost(data, machines)
-
                     if kandidaat < beste_penalty:
                         beste_penalty = kandidaat
                         beste_machines = copy.deepcopy(machines)
 
-                    # Relocation ongedaan maken
-                    new_machine.pop(new_i)
-
+                    new_machine.pop(new_i) # Relocation ongedaan maken
             # Order terugzetten op oorspronkelijke positie
             og_machine.insert(og_i, verplaats_ord)
 
