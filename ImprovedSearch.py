@@ -10,6 +10,7 @@ def improving_search(data: dict, schema: list) -> list:
         - swap (twee orders worden verwisseld)
         - of relocation (één order wordt verplaatst)
     Stopt wanneer een volledige ronde langs alle swaps en relocations geen verbetering oplevert. 
+    Per ronde wordt de hele buurruimte doorgerekend en alleen de beste buuroplossing uitgevoerd (best improvement).
     Het resultaat is dan lokaal optimaal ten opzichte van die buurruimte.
 
     Args:
